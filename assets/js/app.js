@@ -1,0 +1,181 @@
+import { APP_CONFIG } from "./config.js";
+import { initTheme, toggleTheme } from "./theme-service.js";
+import { getSavedLanguage, loadLanguage, t } from "./translation-service.js";
+import { fetchMatches } from "./match-service.js";
+import { subscribeToLiveMatchUpdates } from "./live-service.js";
+import { formatKickoffTime, formatScore, groupMatchesByCompetition } from "./utils.js";
+import { getRouteParams, syncUrlParams } from "./router.js";
+
+let allMatches = [];
+let currentFilter = "all";
+let searchQuery = "";
+let lastUpdatedAt = null;
+let unsubscribeRealtime = null;
+
+function renderCurrentDate() {
+  const el = document.getElementById("currentDateLabel");
+  if (!el) return;
+  const lang = document.documentElement.getAttribute("lang") || "en";
+  el.textContent = new Intl.DateTimeFormat(lang, {
+    weekday: "long",
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  }).format(new Date());
+}
+
+function renderSyncStatus() {
+  const el = document.getElementById("syncStatusLabel");
+  if (!el || !lastUpdatedAt) return;
+  const utcTime = new Date(lastUpdatedAt).toISOString().slice(11, 16);
+  el.textContent = `Updated ${utcTime} UTC`;
+}
+
+function renderMatches() {
+  const container = document.getElementById("matchesContainer");
+  if (!container) return;
+
+  const lang = document.documentElement.getAttribute("lang") || "en";
+  const filtered = allMatches.filter((m) => {
+    const matchesFilter = currentFilter === "all" || m.status === currentFilter;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      m.home.toLowerCase().includes(q) ||
+      m.away.toLowerCase().includes(q) ||
+      m.competition.toLowerCase().includes(q) ||
+      m.country.toLowerCase().includes(q);
+    return matchesFilter && matchesSearch;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="panel" style="text-align:center;color:var(--text-secondary);">No matches found.</div>`;
+    return;
+  }
+
+  const grouped = groupMatchesByCompetition(filtered);
+
+  container.innerHTML = Object.entries(grouped)
+    .map(
+      ([groupTitle, matches]) => `
+      <div class="league-group">
+        <div class="league-header">
+          <span>${groupTitle}</span>
+          <span style="color:var(--text-muted);font-weight:500;">${matches.length}</span>
+        </div>
+        ${matches
+          .map((m) => {
+            const kickoffLabel = m.kickoffAt ? formatKickoffTime(m.kickoffAt, lang) : m.time || "--:--";
+            const scoreText = formatScore(m.homeScore, m.awayScore, m.status);
+            return `
+          <div class="match-card">
+            <div class="match-status">
+              ${
+                m.status === "live"
+                  ? `<span class="badge-live">${t("status_live", "LIVE")} ${m.minute || ""}</span>`
+                  : m.status === "finished"
+                  ? `<strong>${t("status_ft", "FT")}</strong>`
+                  : `<span>${t("status_ns", "Scheduled")}</span>`
+              }
+              <span>${kickoffLabel}</span>
+            </div>
+            <div class="team home">
+              <span>${m.home}</span>
+              <span class="team-badge">${m.homeCode}</span>
+            </div>
+            <div class="match-score">${scoreText}</div>
+            <div class="team away">
+              <span class="team-badge">${m.awayCode}</span>
+              <span>${m.away}</span>
+            </div>
+            <div class="match-actions">
+              <a class="btn" href="./pages/match/index.html?id=${encodeURIComponent(m.id)}">${t("btn_details", "Details")}</a>
+            </div>
+          </div>`;
+          })
+          .join("")}
+      </div>`
+    )
+    .join("");
+}
+
+function renderDecades() {
+  const grid = document.getElementById("decadeGrid");
+  if (!grid) return;
+  const currentYear = new Date().getFullYear();
+  const decades = [];
+  for (let y = APP_CONFIG.historyStartYear; y <= currentYear; y += 10) {
+    decades.push(`${y}–${y + 9}`);
+  }
+  grid.innerHTML = decades.map((d) => `<div class="decade-card">${d}</div>`).join("");
+}
+
+async function refreshMatches() {
+  const result = await fetchMatches();
+  allMatches = result.matches;
+  lastUpdatedAt = result.lastUpdated;
+
+  const banner = document.getElementById("demoBanner");
+  if (banner) {
+    banner.style.display = result.source === "supabase" ? "none" : "block";
+  }
+
+  renderSyncStatus();
+  renderMatches();
+}
+
+async function bootstrap() {
+  initTheme(APP_CONFIG.defaultTheme);
+
+  const route = getRouteParams();
+  currentFilter = route.filter;
+  searchQuery = route.q;
+
+  const searchInput = document.getElementById("matchSearchInput");
+  if (searchInput) searchInput.value = searchQuery;
+
+  const langSelect = document.getElementById("languageSelect");
+  const initialLang = getSavedLanguage(APP_CONFIG.defaultLanguage);
+  if (langSelect) langSelect.value = initialLang;
+
+  await loadLanguage(initialLang);
+  renderCurrentDate();
+  renderDecades();
+  await refreshMatches();
+
+  unsubscribeRealtime = await subscribeToLiveMatchUpdates(() => {
+    refreshMatches();
+  });
+
+  document.getElementById("themeToggleBtn")?.addEventListener("click", toggleTheme);
+
+  langSelect?.addEventListener("change", async (e) => {
+    await loadLanguage(e.target.value);
+    renderCurrentDate();
+    renderMatches();
+  });
+
+  document.querySelectorAll("[data-filter]").forEach((btn) => {
+    const filterVal = btn.getAttribute("data-filter");
+    btn.classList.toggle("btn-primary", filterVal === currentFilter);
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("btn-primary"));
+      btn.classList.add("btn-primary");
+      currentFilter = filterVal;
+      syncUrlParams({ filter: currentFilter, q: searchQuery });
+      renderMatches();
+    });
+  });
+
+  searchInput?.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    syncUrlParams({ filter: currentFilter, q: searchQuery });
+    renderMatches();
+  });
+}
+
+window.addEventListener("beforeunload", () => {
+  unsubscribeRealtime?.();
+});
+
+bootstrap();

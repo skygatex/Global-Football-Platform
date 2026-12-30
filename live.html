@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Football Center — Global Football Platform</title>
+  <link rel="stylesheet" href="./assets/css/variables.css" />
+  <link rel="stylesheet" href="./assets/css/global.css" />
+  <link rel="stylesheet" href="./assets/css/header.css" />
+  <link rel="stylesheet" href="./assets/css/homepage.css" />
+  <link rel="stylesheet" href="./assets/css/matches.css" />
+  <link rel="stylesheet" href="./assets/css/responsive.css" />
+  <link rel="stylesheet" href="./assets/css/rtl.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand-logo">
+        <span class="brand-icon">⚽</span>
+        <span data-i18n="brand">Global Football Platform</span>
+      </a>
+      <nav class="main-nav">
+        <a href="./index.html" class="nav-link">Home</a>
+        <a href="./live.html" class="nav-link active" data-i18n="nav_live">Live</a>
+        <a href="./index.html#history" class="nav-link" data-i18n="nav_history">History</a>
+      </nav>
+      <div class="header-controls">
+        <select id="languageSelect" class="control-select">
+          <option value="en">EN</option>
+          <option value="ar">AR</option>
+          <option value="fr">FR</option>
+          <option value="de">DE</option>
+        </select>
+        <button id="themeToggleBtn" class="btn" type="button">☀️ Light</button>
+      </div>
+    </div>
+    <div class="sub-toolbar">
+      <div class="container toolbar-inner">
+        <span id="realtimeStateLabel">Realtime: initializing</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label for="pollIntervalSelect">Interval:</label>
+          <select id="pollIntervalSelect" class="control-select">
+            <option value="15">15s</option>
+            <option value="30" selected>30s</option>
+            <option value="60">60s</option>
+            <option value="120">120s</option>
+          </select>
+          <button id="manualRefreshBtn" class="btn" type="button">Refresh</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding:20px 0;">
+    <h1 style="font-size:1.4rem;margin-bottom:12px;">Live Football Center</h1>
+    <div id="liveStatusBanner" class="demo-banner">Checking live feed status...</div>
+
+    <div class="filter-tabs">
+      <button class="btn btn-primary" data-category="all">All</button>
+      <button class="btn" data-category="international">International</button>
+      <button class="btn" data-category="domestic_league">Domestic Leagues</button>
+      <button class="btn" data-category="cup">Cups</button>
+      <button class="btn" data-category="continental">Continental</button>
+      <button class="btn" data-category="womens">Women's</button>
+      <button class="btn" data-category="youth">Youth</button>
+      <button class="btn" data-category="lower_division">Lower Divisions</button>
+    </div>
+
+    <div id="liveMatchesContainer"></div>
+  </main>
+
+  <script type="module" src="./assets/js/live-center.js"></script>
+</body>
+</html>

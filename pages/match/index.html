@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Match Details — Global Football Platform</title>
+  <link rel="stylesheet" href="../../assets/css/variables.css" />
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <link rel="stylesheet" href="../../assets/css/header.css" />
+  <link rel="stylesheet" href="../../assets/css/matches.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="brand-logo">
+        <span class="brand-icon">⚽</span>
+        <span>Global Football Platform</span>
+      </a>
+      <nav class="main-nav">
+        <a href="../../index.html" class="nav-link">Home</a>
+        <a href="../../live.html" class="nav-link">Live</a>
+      </nav>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn" type="button">☀️ Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding:24px 0;">
+    <section class="panel" style="margin-bottom:16px;text-align:center;">
+      <p id="matchCompetition" style="color:var(--text-secondary);font-size:0.875rem;"></p>
+      <div style="display:flex;justify-content:center;align-items:center;gap:24px;margin:12px 0;flex-wrap:wrap;">
+        <h1 id="homeTeamName" style="font-size:1.4rem;"></h1>
+        <div id="matchScore" class="match-score" style="font-size:1.5rem;padding:8px 18px;"></div>
+        <h1 id="awayTeamName" style="font-size:1.4rem;"></h1>
+      </div>
+      <span id="matchStatus" class="badge-live"></span>
+    </section>
+
+    <div class="filter-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <button class="btn btn-primary" data-tab="overview">Overview</button>
+      <button class="btn" data-tab="events">Events</button>
+      <button class="btn" data-tab="statistics">Statistics</button>
+      <button class="btn" data-tab="lineups">Lineups</button>
+      <button class="btn" data-tab="info">Match Info</button>
+    </div>
+
+    <section id="tabPanel" class="panel"></section>
+  </main>
+
+  <script type="module" src="../../assets/js/match-details.js"></script>
+</body>
+</html>

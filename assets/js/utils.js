@@ -1,0 +1,25 @@
+export function formatKickoffTime(isoString, locale = "en") {
+  if (!isoString) return "--:--";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "--:--";
+  return new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(date);
+}
+
+export function formatScore(homeScore, awayScore, status) {
+  if (homeScore === null || homeScore === undefined || awayScore === null || awayScore === undefined) {
+    return status === "upcoming" || status === "scheduled" ? "vs" : "–";
+  }
+  return `${homeScore} - ${awayScore}`;
+}
+
+export function groupMatchesByCompetition(matches = []) {
+  return matches.reduce((acc, match) => {
+    const key = `${match.country || "International"} — ${match.competition || "Competition"}`;
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(match);
+    return acc;
+  }, {});
+}

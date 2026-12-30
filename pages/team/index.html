@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team History — Global Football Platform</title>
+  <link rel="stylesheet" href="../../assets/css/variables.css" />
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <link rel="stylesheet" href="../../assets/css/header.css" />
+  <link rel="stylesheet" href="../../assets/css/homepage.css" />
+  <link rel="stylesheet" href="../../assets/css/matches.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="../../index.html" class="brand-logo">
+        <span class="brand-icon">⚽</span>
+        <span>Global Football Platform</span>
+      </a>
+      <nav class="main-nav">
+        <a href="../../index.html" class="nav-link">Home</a>
+        <a href="../../live.html" class="nav-link">Live</a>
+        <a href="../../history.html" class="nav-link">History</a>
+        <a href="../../countries.html" class="nav-link">Countries</a>
+        <a href="../../leagues.html" class="nav-link">Leagues</a>
+      </nav>
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="btn" type="button">☀️ Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding:24px 0;">
+    <section class="panel" style="margin-bottom:16px;">
+      <h1 id="teamName" style="font-size:1.5rem;">Team History</h1>
+      <p id="teamMeta" style="color:var(--text-secondary);margin-top:4px;"></p>
+    </section>
+
+    <div id="statsCoverageNote" class="demo-banner">Based on recorded matches</div>
+    <section id="teamStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px;"></section>
+
+    <h2 style="font-size:1.1rem;margin-bottom:10px;">Decade Timeline (1960–Present)</h2>
+    <div id="teamTimeline" class="filter-tabs"></div>
+
+    <div id="teamMatchesList"></div>
+  </main>
+
+  <script type="module" src="../../assets/js/team-page.js"></script>
+</body>
+</html>

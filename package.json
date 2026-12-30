@@ -1,0 +1,20 @@
+{
+  "name": "global-football-platform",
+  "version": "1.0.0",
+  "description": "Global Football Platform - Live Scores & 1960–Present Historical Archive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx serve . -l 5500",
+    "build": "node scripts/generate-sitemaps.js",
+    "test": "node --test",
+    "import:history": "node scripts/import-history.js",
+    "sync:daily": "node scripts/sync-daily.js",
+    "sync:live": "node scripts/sync-live.js",
+    "validate:data": "node scripts/validate-data.js",
+    "sitemap": "node scripts/generate-sitemaps.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  }
+}
